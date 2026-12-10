@@ -76,3 +76,20 @@ Categories: `environment`, `tooling`, `ci`, `security`, `code`, `design`, `proce
   steps: Docker, the demo shop and Linux tooling behave more predictably there. If staying on
   native Windows, expect other `.exe` launchers to be blocked and use the module form.
 - **Category:** environment
+
+### L-005 · Step 1 (setup) · WSL2 can't start: virtualization disabled
+
+- **Symptom:** no Ubuntu terminal available, and Docker Desktop doesn't show the WSL integration
+  options. `wsl --status` reported: "WSL2 is unable to start since virtualization is not enabled on
+  this machine", and `wsl -l -v` reported no installed distributions.
+- **Cause:** two prerequisites were missing: CPU virtualization (Intel VT-x or AMD-V/SVM) was turned
+  off in the firmware (BIOS/UEFI), and the Windows "Virtual Machine Platform" component wasn't
+  enabled. Docker Desktop needs virtualization too, whether it uses WSL2 or Hyper-V, so Docker
+  can't run either until this is fixed.
+- **Fix:** turn on virtualization in the firmware settings; enable the component with
+  `wsl --install --no-distribution` (PowerShell as administrator); restart; then install Ubuntu
+  with `wsl --install -d Ubuntu`.
+- **Prevention:** check before installing tools: Task Manager → Performance → CPU should show
+  "Virtualization: Enabled", and `wsl --status` should show no errors. On a company-managed
+  laptop, firmware settings may be locked; ask IT to enable virtualization and WSL2.
+- **Category:** environment
