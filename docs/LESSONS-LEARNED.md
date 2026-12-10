@@ -93,3 +93,18 @@ Categories: `environment`, `tooling`, `ci`, `security`, `code`, `design`, `proce
   "Virtualization: Enabled", and `wsl --status` should show no errors. On a company-managed
   laptop, firmware settings may be locked; ask IT to enable virtualization and WSL2.
 - **Category:** environment
+
+### L-006 · Step 1 (setup) · `docker run` says "permission denied" on docker.sock
+
+- **Symptom:** inside Ubuntu, `docker compose version` worked (v5.8.1), but
+  `docker run --rm hello-world` failed with "permission denied while trying to connect to the
+  docker API at unix:///var/run/docker.sock".
+- **Cause:** the Docker socket only accepts members of the `docker` group, and the Ubuntu user
+  wasn't in it. Version commands don't touch the socket, which is why they worked.
+- **Fix:** enabled Ubuntu under Docker Desktop → Settings → Resources → WSL integration; ran
+  `sudo groupadd -f docker` and `sudo usermod -aG docker $USER`; ran `wsl --shutdown` in
+  PowerShell so the new group applies; reopened Ubuntu. `docker run --rm hello-world` then worked.
+- **Prevention:** after enabling WSL integration, check `groups` includes `docker`. Don't work
+  around it with `sudo docker …`: files created that way are owned by root and cause later
+  permission errors.
+- **Category:** environment
