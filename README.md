@@ -16,8 +16,9 @@ and fixes known problems only after a human approves.
 
 ## Quick start
 
-You need **Windows with WSL2 (Ubuntu)**, **Docker Desktop** and **Git**. Work inside WSL2, not in a
-Windows folder, for speed and fewer path problems.
+You need **Windows with WSL2 (Ubuntu)**, **Docker Desktop** and **Git**. First-time setup on a
+Windows laptop, including the demo shop, is in the
+[starter guide](docs/setup/windows-wsl2-setup.md). Work inside WSL2, not in a Windows folder.
 
 ```bash
 # inside WSL2 (Ubuntu)
@@ -36,6 +37,7 @@ Expected: `[ok] Incident Copilot 0.0.1 on Python 3.12.x` and all tests passing.
 ```
 src/incident_copilot/   application code
 tests/                  automated tests
+docs/setup/             starter guide for a new Windows laptop
 docs/steps/             one guide per step: goal, concepts, commands, exercises
 docs/adr/               architecture decision records (why things are the way they are)
 docs/PROGRESS.md        where the build is and what comes next

@@ -30,6 +30,7 @@ The full scope and reasoning are in the solution design document kept outside th
 | --- | --- | --- |
 | 0 | 2026-12-09 | Repo skeleton, uv project, CLI with `doctor`, 4 tests, ruff, pyright (strict), pre-commit, CI with secret scan |
 | 0 | 2026-12-10 | Pushed to GitHub; fixed the secret-scan failure and action versions (PR #1); launcher-free commands and `python -m incident_copilot` for Windows; lessons-learned log started (L-001 to L-004) |
+| 1 (setup) | 2026-12-10 | Laptop prepared: virtualization, WSL2, Docker group, VS Code in WSL (L-005, L-006); starter guide `docs/setup/windows-wsl2-setup.md` |
 
 Issues and fixes are recorded in [LESSONS-LEARNED.md](LESSONS-LEARNED.md).
 
