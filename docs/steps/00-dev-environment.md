@@ -82,9 +82,14 @@ Do each, observe, then undo with `git checkout -- .`:
    `test_version_command_prints_version`. Run `uv run pytest`. Read how pytest shows the failure.
 2. **A type error.** In `cli.py`, change `def doctor() -> list[str]:` to return `-> list[int]`.
    Run `uv run pyright`. Notice it catches the mismatch without running anything.
-3. **A leaked secret.** Create a file `oops.txt` containing `OPENAI_API_KEY=sk-proj-1234567890abcdefghij`,
-   `git add oops.txt`, and try `git commit -m test`. The `detect-private-key` hook may not catch
-   this pattern, but gitleaks in CI would. Delete the file; never push it.
+3. **A leaked secret.** Generate a fake key file with
+   `echo "OPENAI_API_KEY=sk-proj-$(openssl rand -hex 24)" > oops.txt`, then
+   `git add oops.txt` and `git commit -m test`. The local `detect-private-key` hook only looks for
+   private-key blocks, so it lets this through. Then scan it the way CI does:
+   `docker run --rm -v "$PWD:/repo" zricethezav/gitleaks:latest git /repo --log-opts="-1"`.
+   It reports the leak. Undo with `git reset --hard HEAD~1`; never push it.
+   (This repo's own first CI run failed for exactly this reason: an earlier version of this
+   exercise had a realistic-looking fake key written into this guide.)
 
 ## Checkpoint questions
 
