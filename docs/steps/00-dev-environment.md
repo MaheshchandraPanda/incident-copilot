@@ -37,24 +37,9 @@ packaging mistakes early.
 
 ### One-time setup
 
-1. **WSL2 with Ubuntu.** In PowerShell as administrator: `wsl --install -d Ubuntu`, then restart and
-   create your Linux user when prompted. Check with `wsl -l -v` (Ubuntu should show version 2).
-2. **WSL2 memory.** Create `C:\Users\<you>\.wslconfig` with:
-   ```ini
-   [wsl2]
-   memory=10GB
-   processors=4
-   ```
-   Then run `wsl --shutdown` in PowerShell and reopen Ubuntu. This leaves Windows about 6 GB.
-3. **Docker Desktop.** Install it, and in Settings → Resources → WSL integration, enable Ubuntu.
-   Check inside Ubuntu: `docker run --rm hello-world`.
-4. **Git identity** (inside Ubuntu):
-   ```bash
-   git config --global user.name "Your Name"
-   git config --global user.email "you@example.com"
-   ```
-5. **uv** (inside Ubuntu): `curl -LsSf https://astral.sh/uv/install.sh | sh`, then open a new terminal.
-6. **Editor (optional).** VS Code with the "WSL" extension; run `code .` from inside the repo.
+Follow the starter guide [docs/setup/windows-wsl2-setup.md](../setup/windows-wsl2-setup.md),
+parts 1–6: virtualization, WSL2 and Ubuntu, Docker Desktop, VS Code in WSL, tools, and cloning
+the repo. Part 7 (the demo shop) belongs to step 1.
 
 > **Windows note.** If you run these commands in PowerShell instead of WSL2, Windows Application
 > Control may block the `.exe` launchers that `uv` creates (error 4551). That's why every command
