@@ -1,0 +1,78 @@
+# Lessons learned
+
+Every issue, error or surprise met while building Incident Copilot: what happened, why, how it was
+fixed, and how to avoid it next time. Updated at every step; newest entries at the bottom of each
+milestone.
+
+**Entry format:** ID · step · symptom (what we saw) · cause (why) · fix (what changed) ·
+prevention (how to avoid it) · category.
+
+Categories: `environment`, `tooling`, `ci`, `security`, `code`, `design`, `process`.
+
+---
+
+## M0 Ready to build
+
+### L-001 · Step 0 · GitHub push refused from the build session
+
+- **Symptom:** attaching the repository failed with "link your GitHub account"; after linking, pushes
+  still failed with HTTP 403.
+- **Cause:** two separate permissions are needed: the claude.ai account must be linked to GitHub,
+  *and* the Claude GitHub App must be installed on the repository.
+- **Fix:** linked GitHub in claude.ai settings, then installed the Claude GitHub App with access to
+  `incident-copilot` only.
+- **Prevention:** grant both at project start; give the app access to selected repositories only.
+- **Category:** process
+
+### L-002 · Step 0 · First CI run failed in the secret scan
+
+- **Symptom:** lint, type checks and tests passed, but the `gitleaks` job failed with
+  "leaks found: 1" in `docs/steps/00-dev-environment.md`.
+- **Cause:** the "break it" exercise contained a realistic-looking fake API key
+  (`OPENAI_API_KEY=sk-proj-…`). Secret scanners can't tell fake from real by design; a key-shaped,
+  high-entropy string is treated as a leak.
+- **Fix:** the exercise now generates its fake key at run time (`openssl rand`), and
+  `.gitleaksignore` lists the fingerprint of the old fake key in the first commit (PR #1).
+- **Prevention:** never write key-shaped strings into code, docs or tests. Use obviously fake
+  placeholders such as `<your-key>`, or generate values at run time. Add any unavoidable false
+  positive to `.gitleaksignore` with a comment.
+- **Category:** security
+
+### L-003 · Step 0 · CI warned that actions run on deprecated Node.js 20
+
+- **Symptom:** CI annotations: "Node.js 20 is deprecated … forced to run on Node.js 24" for
+  `actions/checkout@v4`, `astral-sh/setup-uv@v6` and `gitleaks/gitleaks-action@v2`.
+- **Cause:** older major versions of these actions target Node.js 20, which GitHub runners are
+  retiring.
+- **Fix:** moved to `actions/checkout@v7`, `astral-sh/setup-uv@v7` and `gitleaks/gitleaks-action@v3`
+  (PR #1).
+- **Prevention:** check the newest major tag before adding an action
+  (`git ls-remote --tags https://github.com/<owner>/<action>`); revisit warnings in the CI summary
+  at every milestone.
+- **Category:** ci
+
+### L-004 · Step 0 · `uv run pytest` blocked on Windows by Application Control
+
+- **Symptom:** `uv run pytest` failed with "failed to spawn … An Application Control policy has
+  blocked this file (os error 4551)". `uv run python -m pytest` worked.
+- **Cause:** `uv sync` creates small launcher programs (`pytest.exe`, `ruff.exe`,
+  `incident-copilot.exe`) in `.venv\Scripts`. Windows Application Control (for example Smart App
+  Control or an organization's WDAC policy) blocks unsigned executables it doesn't recognise.
+  `python.exe` itself is signed and allowed, so running a tool as a module through it
+  (`python -m <tool>`) avoids the blocked launcher. Error 4551 is Windows' code for this block.
+  This also shows the commands were run in native Windows, not inside WSL2, where these policies
+  don't apply.
+- **Fix:** all documented commands now use the launcher-free form, which works everywhere:
+  `uv run python -m pytest`, `uv run python -m ruff …`, `uv run python -m pyright`,
+  `uv run python -m incident_copilot doctor`. Added `src/incident_copilot/__main__.py` so the CLI
+  runs as a module, with a test for it.
+- **Still open:** the pre-commit hooks in `.pre-commit-config.yaml` still call `uv run ruff` and
+  `uv run pyright` through their launchers, so on native Windows a commit may be blocked the same
+  way. The build session is not allowed to edit that file, because it runs commands on every
+  commit. Either work inside WSL2, or change the three `entry:` lines by hand to
+  `uv run python -m ruff format`, `uv run python -m ruff check --fix` and
+  `uv run python -m pyright`.
+- **Prevention:** prefer `python -m <tool>` in docs, scripts and hooks. Work inside WSL2 for later
+  steps: Docker, the demo shop and Linux tooling behave more predictably there. If staying on
+  native Windows, expect other `.exe` launchers to be blocked and use the module form.
+- **Category:** environment

@@ -29,6 +29,9 @@ The full scope and reasoning are in the solution design document kept outside th
 | Step | Date | Result |
 | --- | --- | --- |
 | 0 | 2026-12-09 | Repo skeleton, uv project, CLI with `doctor`, 4 tests, ruff, pyright (strict), pre-commit, CI with secret scan |
+| 0 | 2026-12-10 | Pushed to GitHub; fixed the secret-scan failure and action versions (PR #1); launcher-free commands and `python -m incident_copilot` for Windows; lessons-learned log started (L-001 to L-004) |
+
+Issues and fixes are recorded in [LESSONS-LEARNED.md](LESSONS-LEARNED.md).
 
 ## Open decisions
 
