@@ -25,8 +25,8 @@ curl -LsSf https://astral.sh/uv/install.sh | sh   # installs uv, the Python pack
 git clone https://github.com/<your-user>/incident-copilot.git
 cd incident-copilot
 uv sync                       # installs Python 3.12 and all dependencies into .venv
-uv run incident-copilot doctor
-uv run pytest
+uv run python -m incident_copilot doctor
+uv run python -m pytest
 ```
 
 Expected: `[ok] Incident Copilot 0.0.1 on Python 3.12.x` and all tests passing.
@@ -47,11 +47,11 @@ docs/PROGRESS.md        where the build is and what comes next
 | Task | Command |
 | --- | --- |
 | Install / update dependencies | `uv sync` |
-| Run tests | `uv run pytest` |
-| Format code | `uv run ruff format` |
-| Lint | `uv run ruff check` |
-| Type-check | `uv run pyright` |
-| Enable pre-commit checks on every commit | `uv run pre-commit install` |
+| Run tests | `uv run python -m pytest` |
+| Format code | `uv run python -m ruff format` |
+| Lint | `uv run python -m ruff check` |
+| Type-check | `uv run python -m pyright` |
+| Enable pre-commit checks on every commit | `uv run python -m pre_commit install` |
 
 ## License
 

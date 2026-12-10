@@ -56,6 +56,10 @@ packaging mistakes early.
 5. **uv** (inside Ubuntu): `curl -LsSf https://astral.sh/uv/install.sh | sh`, then open a new terminal.
 6. **Editor (optional).** VS Code with the "WSL" extension; run `code .` from inside the repo.
 
+> **Windows note.** If you run these commands in PowerShell instead of WSL2, Windows Application
+> Control may block the `.exe` launchers that `uv` creates (error 4551). That's why every command
+> here uses the `python -m` form. See L-004 in `docs/LESSONS-LEARNED.md`.
+
 ### Every time
 
 ```bash
@@ -63,9 +67,9 @@ cd ~
 git clone https://github.com/<your-user>/incident-copilot.git   # first time only
 cd incident-copilot
 uv sync
-uv run incident-copilot doctor
-uv run pytest
-uv run pre-commit install        # first time only
+uv run python -m incident_copilot doctor
+uv run python -m pytest
+uv run python -m pre_commit install   # first time only
 ```
 
 ## What you should see
@@ -79,9 +83,9 @@ uv run pre-commit install        # first time only
 Do each, observe, then undo with `git checkout -- .`:
 
 1. **A failing test.** In `tests/test_cli.py`, change `assert exit_code == 0` to `== 1` in
-   `test_version_command_prints_version`. Run `uv run pytest`. Read how pytest shows the failure.
+   `test_version_command_prints_version`. Run `uv run python -m pytest`. Read how pytest shows the failure.
 2. **A type error.** In `cli.py`, change `def doctor() -> list[str]:` to return `-> list[int]`.
-   Run `uv run pyright`. Notice it catches the mismatch without running anything.
+   Run `uv run python -m pyright`. Notice it catches the mismatch without running anything.
 3. **A leaked secret.** Generate a fake key file with
    `echo "OPENAI_API_KEY=sk-proj-$(openssl rand -hex 24)" > oops.txt`, then
    `git add oops.txt` and `git commit -m test`. The local `detect-private-key` hook only looks for
@@ -103,7 +107,7 @@ Answer these in your own words; we'll go through them together.
 
 ## Done when
 
-- [ ] `uv run incident-copilot doctor` prints `[ok]` on your laptop
-- [ ] `uv run pytest` passes on your laptop
+- [ ] `uv run python -m incident_copilot doctor` prints `[ok]` on your laptop
+- [ ] `uv run python -m pytest` passes on your laptop
 - [ ] CI is green on GitHub
 - [ ] You've answered the checkpoint questions

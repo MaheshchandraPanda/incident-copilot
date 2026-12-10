@@ -27,4 +27,8 @@ These rules apply to every change in this repository, by humans or AI coding age
 ## Documentation
 
 - Update `docs/PROGRESS.md` at the end of every step.
+- Record every issue, error or surprise in `docs/LESSONS-LEARNED.md` (symptom, cause, fix,
+  prevention), under the milestone and step where it happened.
+- Write commands in the launcher-free form (`uv run python -m <tool>`), which also works where
+  Windows Application Control blocks `.exe` launchers.
 - Record significant decisions as an ADR in `docs/adr/` (one page: context, decision, consequences).
