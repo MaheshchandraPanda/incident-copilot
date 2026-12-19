@@ -108,3 +108,57 @@ Categories: `environment`, `tooling`, `ci`, `security`, `code`, `design`, `proce
   around it with `sudo docker …`: files created that way are owned by root and cause later
   permission errors.
 - **Category:** environment
+
+### L-007 · Step 1 · Demo shop won't start: "dependency failed to start: container kafka is unhealthy"
+
+- **Symptom:** `make start` pulled all images and started some services, then stopped with
+  "dependency failed to start: container kafka is unhealthy". Checkout, ad, recommendation,
+  frontend and frontend-proxy never started, so none of the `localhost:8080` URLs opened.
+  Running `make start` again failed the same way.
+- **Cause:** Kafka's health check allows about 60 seconds (`start_period: 10s`, then 10 retries
+  5 seconds apart). On this laptop Kafka, a Java service with a monitoring agent and a 400 MB heap,
+  needs longer to become ready. It did become healthy shortly after (its later health checks all
+  passed), but by then Compose had given up. A second `make start` didn't help because it uses
+  `--force-recreate`, which rebuilds Kafka from scratch every time.
+- **Fix:** added a local override to `compose.extras.yaml` in the demo folder, the file the demo
+  provides for local changes and always loads last:
+  ```yaml
+  services:
+    kafka:
+      healthcheck:
+        start_period: 120s
+        retries: 30
+  ```
+  `make start` then completed and all URLs opened.
+- **Prevention:** on a laptop, add this override before the first `make start` (now part 7 of the
+  starter guide). To diagnose, `docker inspect kafka --format '{{json .State.Health.Log}}'` shows
+  whether checks are failing or the service was just slow.
+- **Category:** environment
+
+### L-008 · Step 1 · "mapping key 'services' already defined" after editing compose.extras.yaml
+
+- **Symptom:** after adding the Kafka override, `make start` failed with
+  `yaml: construct errors: line 34: mapping key "services" already defined at line 28`.
+- **Cause:** the `cat >> compose.extras.yaml <<'EOF' … EOF` command was run twice, so the block
+  (including its `services:` key) was appended twice. YAML doesn't allow the same key twice at
+  the same level. A first guess blamed a different demo version; checking the restored file
+  showed it had no `services:` line, which pointed to the double append.
+- **Fix:** restored the original with `git checkout -- compose.extras.yaml`, appended the block
+  once, and checked with `grep -c '^services:' compose.extras.yaml` (must print 1).
+- **Prevention:** commands that append (`>>`) are not safe to repeat; check the result straight
+  after (`grep -c`, `tail`). Before giving edit commands for a file in another repository, look at
+  the user's actual copy first rather than an assumed version.
+- **Category:** process
+
+### L-009 · Step 1 · A nested heredoc cut a build script short
+
+- **Symptom:** a script that edited several files stopped part-way with a Python syntax error,
+  and the shell then tried to run the rest of the text as commands.
+- **Cause:** the script used `<<'EOF'` for an outer heredoc while the text inside also contained
+  a line `EOF` (an example command for the guide). The shell ended the outer heredoc at the inner
+  `EOF`.
+- **Fix:** checked `git status` (only the intended file had changed, no stray files), then made
+  the remaining edits with a file-editing tool instead.
+- **Prevention:** use distinct heredoc markers (`PYEOF`, `MDEOF`) whenever the content may contain
+  `EOF`; check `git status` after any scripted multi-file edit.
+- **Category:** process
