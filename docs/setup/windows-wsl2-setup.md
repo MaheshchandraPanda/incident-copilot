@@ -151,6 +151,19 @@ Incident Copilot investigates.
 cd ~/projects
 git clone https://github.com/open-telemetry/opentelemetry-demo.git
 cd opentelemetry-demo
+
+# Give Kafka more time to start on a laptop (L-007). Run this block ONCE.
+cat >> compose.extras.yaml <<'EOF'
+
+# Local change (Incident Copilot, L-007): give Kafka more time to start on a laptop.
+services:
+  kafka:
+    healthcheck:
+      start_period: 120s
+      retries: 30
+EOF
+grep -c '^services:' compose.extras.yaml   # must print 1 (L-008)
+
 make start          # first run downloads many images: allow 10–20 minutes
 docker compose ps   # services should show "running" or "healthy"
 ```
@@ -185,6 +198,8 @@ about 3 GB) leaves out the feature-flag screen that step 1 uses. Don't use plain
 | Prompt shows `PS C:\...` | You're in Windows PowerShell; open the Ubuntu terminal (part 4) | — |
 | Containers keep restarting; the PC slows down | Out of memory: check `docker stats`, close heavy apps, or use minimal mode | — |
 | `uv sync` or `git` very slow | Project is under `/mnt/c`; clone again under `~/projects` | — |
+| `make start`: "dependency failed to start: container kafka is unhealthy" | Kafka needs longer than its health check allows; add the override in part 7 | L-007 |
+| `make start`: "mapping key 'services' already defined" | The override was appended twice; run `git checkout -- compose.extras.yaml`, then add it once | L-008 |
 
 ## Done when
 

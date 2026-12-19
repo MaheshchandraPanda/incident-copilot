@@ -1,0 +1,35 @@
+# Copy to data/scenarios/NNN-short-name.yaml (next free number) and fill in.
+# Keep status: draft until every section is filled, then set status: complete.
+# Check with: uv run python -m incident_copilot scenarios
+
+id: "NNN"
+title: ""                # one line: what goes wrong, from the user's point of view
+status: draft            # draft | complete
+
+fault:
+  flag: ""               # flagd flag name, exactly as shown at http://localhost:8080/feature/
+  variant: ""            # the value you switched it to, for example "50%" or "on"
+  injected_at: ""        # local time you switched it on, for example "2026-12-19 14:05"
+  how_to_revert: ""      # usually: set the flag back to "off"
+
+symptoms:                # what a user or an on-call engineer would notice first
+  - ""
+
+evidence:                # what you found, where; source is one of:
+                         # jaeger, grafana, prometheus, logs, flagd, browser, other
+  - source: ""
+    observation: ""
+  - source: ""
+    observation: ""
+
+root_cause:
+  service: ""            # the service where the fault originates
+  description: ""        # why it fails, in one or two sentences
+
+fix: ""                  # what restores normal behaviour
+
+diagnosis:
+  minutes_taken:         # roughly how long it took you, start to root cause
+  path: ""               # the order you looked at things, and what pointed where
+
+notes: ""                # anything surprising; what an agent would need to know

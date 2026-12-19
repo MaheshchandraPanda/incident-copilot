@@ -5,8 +5,8 @@ The single place that says where the build is. Updated at the end of every step.
 ## Current position
 
 - **Milestone:** M0 Ready to build
-- **Step:** 0 — Dev environment and repo (code complete; waiting for the owner's local run)
-- **Next:** step 1 — Meet the target system (OpenTelemetry Demo)
+- **Step:** 1 — Meet the target system (code complete; owner diagnoses `paymentFailure` and completes scenario 001)
+- **Next:** step 2 — Service foundation (milestone M1)
 
 ## Build path
 
@@ -31,6 +31,7 @@ The full scope and reasoning are in the solution design document kept outside th
 | 0 | 2026-12-09 | Repo skeleton, uv project, CLI with `doctor`, 4 tests, ruff, pyright (strict), pre-commit, CI with secret scan |
 | 0 | 2026-12-10 | Pushed to GitHub; fixed the secret-scan failure and action versions (PR #1); launcher-free commands and `python -m incident_copilot` for Windows; lessons-learned log started (L-001 to L-004) |
 | 1 (setup) | 2026-12-10 | Laptop prepared: virtualization, WSL2, Docker group, VS Code in WSL (L-005, L-006); starter guide `docs/setup/windows-wsl2-setup.md` |
+| 1 | 2026-12-19 | Demo shop running after the Kafka health-check override (L-007, L-008); scenario format, `scenarios` command, draft scenario 001 (`paymentFailure`), step 1 guide; 14 tests |
 
 Issues and fixes are recorded in [LESSONS-LEARNED.md](LESSONS-LEARNED.md).
 

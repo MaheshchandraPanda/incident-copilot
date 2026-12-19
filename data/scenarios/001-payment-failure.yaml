@@ -1,0 +1,33 @@
+# Scenario 1 — fill this in during step 1 (see docs/steps/01-meet-the-target-system.md).
+# The fault is given; the symptoms, evidence and root cause are for you to find.
+
+id: "001"
+title: "Some customers can't complete checkout"
+status: draft            # set to complete once every section below is filled
+
+fault:
+  flag: paymentFailure
+  variant: "50%"
+  injected_at: ""
+  how_to_revert: "Set paymentFailure back to off at http://localhost:8080/feature/"
+
+symptoms:
+  - ""
+
+evidence:
+  - source: ""
+    observation: ""
+  - source: ""
+    observation: ""
+
+root_cause:
+  service: ""
+  description: ""
+
+fix: ""
+
+diagnosis:
+  minutes_taken:
+  path: ""
+
+notes: ""

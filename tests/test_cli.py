@@ -31,3 +31,22 @@ def test_doctor_reports_wrong_python(monkeypatch: pytest.MonkeyPatch) -> None:
     problems = cli.doctor()
     assert len(problems) == 1
     assert "Python 3.12 expected" in problems[0]
+
+
+def test_scenarios_command_lists_repo_scenarios(capsys: pytest.CaptureFixture[str]) -> None:
+    from pathlib import Path
+
+    repo_scenarios = Path(__file__).resolve().parent.parent / "data" / "scenarios"
+    exit_code = cli.main(["scenarios", "--dir", str(repo_scenarios)])
+    out = capsys.readouterr().out
+    assert exit_code == 0, out
+    assert "001" in out
+    assert "paymentFailure" in out
+
+
+def test_scenarios_command_fails_on_empty_folder(
+    tmp_path: object, capsys: pytest.CaptureFixture[str]
+) -> None:
+    exit_code = cli.main(["scenarios", "--dir", str(tmp_path)])
+    assert exit_code == 1
+    assert "no scenarios found" in capsys.readouterr().out
